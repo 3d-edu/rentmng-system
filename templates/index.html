@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Find a home · RentFlow{% endblock %}
+{% block bodyclass %}home-page{% endblock %}
+{% block content %}
+<div class="loader-screen" id="page-loader" aria-label="Loading RentFlow">
+  <div class="loader-brand">⌂ RentFlow</div><div class="spinner"></div><p>Finding a place to call home…</p>
+</div>
+<section class="hero">
+  <div class="hero-copy"><span class="eyebrow">YOUR NEXT HOME STARTS HERE</span>
+    <h1>Find a place<br><em>to call home.</em></h1>
+    <p>Explore available rentals, view real photos and videos, and send a booking request directly to the landlord.</p>
+    <a class="btn btn-light" href="#listings">Explore houses ↓</a>
+  </div>
+  <div class="hero-art"><div class="hero-house">⌂</div><div class="hero-note">A better way to rent.</div></div>
+</section>
+<section id="listings" class="section-head"><div><span class="eyebrow">AVAILABLE RENTALS</span><h2>Homes worth coming home to</h2></div><span class="muted">{{ houses|length }} listing(s)</span></section>
+<form class="card filters" method="get">
+  <input name="q" placeholder="Search title, description or address" value="{{ q }}">
+  <select name="city"><option value="">All cities</option>{% for c in cities %}<option value="{{ c }}" {% if c==city %}selected{% endif %}>{{ c }}</option>{% endfor %}</select>
+  <input name="max_rent" type="number" min="0" placeholder="Maximum monthly rent" value="{{ max_rent }}">
+  <button class="btn">Search homes</button>
+</form>
+{% if houses %}<div class="house-grid">
+{% for h in houses %}
+<article class="card house-card">
+  {% set pics=media[h['id']]|selectattr('media_type','equalto','photo')|list %}
+  <a class="cover" href="{{ url_for('house_detail',house_id=h['id']) }}">
+    {% if pics %}<img src="{{ url_for('static',filename='uploads/'+pics[0]['filename']) }}" alt="{{ h['title'] }}" loading="lazy">
+    {% else %}<div class="cover-placeholder">⌂<span>House photos coming soon</span></div>{% endif %}
+    <span class="tag {{ h['status'] }}">{{ h['status'] }}</span>
+    {% if media[h['id']]|selectattr('media_type','equalto','video')|list %}<span class="media-badge">▶ Video tour</span>{% endif %}
+  </a>
+  <div class="house-info"><div class="house-title"><h3>{{ h['title'] }}</h3><span class="rent">KSh {{ '{:,.0f}'.format(h['rent']) }}<small>/ month</small></span></div>
+    <p class="muted">{{ h['city'] or 'Location not specified' }} · {{ h['bedrooms'] }} bed · {{ h['bathrooms'] }} bath</p>
+    <p>{{ h['description'] or 'Contact the landlord for more details.' }}</p>
+    <div class="house-bottom"><span class="muted small">Listed by {{ h['landlord'] }}</span><a class="btn btn-outline" href="{{ url_for('house_detail',house_id=h['id']) }}">View details</a></div>
+  </div>
+</article>{% endfor %}</div>
+{% else %}<div class="empty card"><div>⌂</div><h3>No houses found</h3><p>Try changing your search filters or check back later.</p></div>{% endif %}
+{% endblock %}

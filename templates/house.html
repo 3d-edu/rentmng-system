@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ house['title'] }} · RentFlow{% endblock %}
+{% block content %}
+<p class="back-link"><a href="{{ url_for('index') }}">← Back to listings</a></p>
+<div class="detail-layout">
+<section>
+  <div class="detail-heading"><div><span class="eyebrow">{{ house['city'] or 'RENTAL PROPERTY' }}</span><h1>{{ house['title'] }}</h1></div><span class="tag {{ house['status'] }}">{{ house['status'] }}</span></div>
+  <p class="muted">{{ house['address'] or 'Address shared by landlord' }}{% if house['city'] %}, {{ house['city'] }}{% endif %}</p>
+  <div class="media-grid">
+  {% for m in media %}
+    {% if m['media_type']=='photo' %}<a class="media-photo" href="{{ url_for('static',filename='uploads/'+m['filename']) }}" target="_blank"><img src="{{ url_for('static',filename='uploads/'+m['filename']) }}" alt="Photo of {{ house['title'] }}" loading="lazy"></a>{% endif %}
+  {% endfor %}
+  </div>
+  {% for m in media %}{% if m['media_type']=='video' %}
+  <div class="video-card"><h3>House video tour</h3><video controls preload="metadata"><source src="{{ url_for('static',filename='uploads/'+m['filename']) }}">Your browser does not support video.</video></div>
+  {% endif %}{% endfor %}
+  <div class="card"><h2>About this home</h2><p>{{ house['description'] or 'No description provided.' }}</p>
+    <div class="facts-grid"><div><b>{{ house['bedrooms'] }}</b><span>Bedrooms</span></div><div><b>{{ house['bathrooms'] }}</b><span>Bathrooms</span></div><div><b>KSh {{ '{:,.0f}'.format(house['rent']) }}</b><span>Monthly rent</span></div></div>
+  </div>
+</section>
+<aside class="card booking-card"><span class="eyebrow">MONTHLY RENT</span><div class="detail-rent">KSh {{ '{:,.0f}'.format(house['rent']) }}<small> / month</small></div>
+  <h3>Landlord details</h3><p>{{ house['landlord'] }}</p><p class="muted">{{ house['landlord_phone'] or house['landlord_email'] }}</p>
+  {% if g.user and g.user['role']=='tenant' %}
+    {% if house['status']=='available' %}<hr><h3>Request this home</h3><form method="post" action="{{ url_for('book',house_id=house['id']) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><label>Move-in date<input type="date" name="move_in" min="{{ today if today is defined else '' }}" required></label><label>Duration (months)<input type="number" name="months" min="1" max="24" value="6" required></label><button class="btn full">Send booking request</button></form>
+    {% else %}<p class="notice">This house is not currently available for booking.</p>{% endif %}
+  {% elif not g.user %}<a class="btn full" href="{{ url_for('login') }}">Log in to book</a>{% else %}<p class="notice">Landlord accounts cannot book properties.</p>{% endif %}
+</aside>
+</div>
+{% endblock %}

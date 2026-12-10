@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Create account' if mode=='register' else 'Login' }} · RentFlow{% endblock %}
+{% block content %}
+<div class="auth-wrap"><div class="auth-art"><span class="eyebrow">WELCOME TO RENTFLOW</span><h1>Make renting<br><em>feel simple.</em></h1><p>Find your next home or manage your rental properties in one place.</p><div class="auth-symbol">⌂</div></div>
+<div class="card auth-card"><span class="eyebrow">{{ 'GET STARTED' if mode=='register' else 'WELCOME BACK' }}</span><h2>{{ 'Create your account' if mode=='register' else 'Sign in to RentFlow' }}</h2>
+<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+{% if mode=='register' %}<label>Full name<input name="name" autocomplete="name" required maxlength="100"></label>{% endif %}
+<label>Email address<input name="email" type="email" autocomplete="email" required></label>
+<label>Password<input name="password" type="password" autocomplete="{{ 'new-password' if mode=='register' else 'current-password' }}" minlength="{{ 8 if mode=='register' else 1 }}" required></label>
+{% if mode=='register' %}<label>Phone number<input name="phone" type="tel" autocomplete="tel"></label><label>Account type<select name="role"><option value="tenant">Tenant</option><option value="landlord">Landlord</option></select></label>{% endif %}
+<button class="btn full">{{ 'Create account' if mode=='register' else 'Login' }}</button></form>
+<p class="muted small">{% if mode=='register' %}Already registered? <a href="{{ url_for('login') }}">Login here</a>{% else %}New to RentFlow? <a href="{{ url_for('register') }}">Create an account</a>{% endif %}</p></div></div>
+{% endblock %}
